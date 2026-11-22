@@ -196,6 +196,8 @@ export default async function createApp({
     serve({
         fetch: app.fetch,
         port: PORT,
+        // Auth.js copies Requests whose duplex property is readonly in Bun.
+        overrideGlobalObjects: false,
     }, (info) => {
         // await build();
         console.log(`Listening on http://localhost:${info.port}`);

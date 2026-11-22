@@ -1,4 +1,5 @@
-import { authHandler, initAuthConfig, verifyAuth, getAuthUser } from '@hono/auth-js';
+import { authHandler, initAuthConfig, verifyAuth as verifySession, getAuthUser as getSessionUser } from '@hono/auth-js';
+import { Context } from 'hono';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import CredentialsProvider from '@auth/core/providers/credentials';
@@ -12,6 +13,27 @@ import {renderToPipeableStream} from 'react-dom/server';
 import resolvePath from '../builder/utils/resolvePath.mjs';
 import getExistingStyles from '../utils/getExistingStyles.mjs';
 
+function sessionContext(c) {
+    // Session lookup needs URL and cookies, never the API request body.
+    const context = new Context(new Request(c.req.url, { headers: c.req.raw.headers }), { env: c.env });
+    context.set('authConfig', c.get('authConfig'));
+    return context;
+}
+
+function getAuthUser(c) {
+    return getSessionUser(sessionContext(c));
+}
+
+export function verifyAuth() {
+    const verify = verifySession();
+    return async (c, next) => {
+        const context = sessionContext(c);
+        await verify(context, async () => {
+            c.set('authUser', context.get('authUser'));
+            await next();
+        });
+    };
+}
 
 /**
  * Создаёт middleware маршрута, получающий текущего пользователя при настроенном Auth.js.
@@ -48,7 +70,6 @@ export function verifyAuthRedirect(isSecure, {AUTH_SIGNIN, auth}) {
     };    
 }
 
-export {verifyAuth};
 function buildAuthEnvUrl(SERVER_URL, AUTH_URL) {
     const baseUrl = new URL(SERVER_URL),
         authPath = String(AUTH_URL || '/auth').replace(/^\/+/, '');

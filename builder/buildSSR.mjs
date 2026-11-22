@@ -52,6 +52,7 @@ export default function buildSSR({
             '.json': 'json',
             '.png': 'empty',
             '.svg': 'empty',
+            '.ttf': 'file',
             '.css': 'empty',
             '.scss': 'empty'            
         },
