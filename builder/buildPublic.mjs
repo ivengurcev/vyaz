@@ -52,6 +52,7 @@ export default async function buildPublic({routes, ...settings}) {
             '.png': 'file',
             '.svg': 'file',
             '.ttf': 'file',
+            '.woff2': 'file',
             '.css': 'file' 
         },
         // publicPath: `${server.rsc}/`,

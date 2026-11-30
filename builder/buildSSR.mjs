@@ -53,6 +53,7 @@ export default function buildSSR({
             '.png': 'empty',
             '.svg': 'empty',
             '.ttf': 'file',
+            '.woff2': 'file',
             '.css': 'empty',
             '.scss': 'empty'            
         },
